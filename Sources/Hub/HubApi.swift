@@ -1318,6 +1318,36 @@ public extension Hub {
     }
 }
 
+#if os(Windows)
+/// Minimal `fnmatch(3)` replacement for Windows supporting `*` and `?`
+/// wildcards (flags are ignored). Returns `0` on match, `1` otherwise,
+/// mirroring the POSIX return convention used at the call site.
+private func fnmatch(_ pattern: String, _ string: String, _ flags: Int32) -> Int32 {
+    let p = Array(pattern.unicodeScalars)
+    let s = Array(string.unicodeScalars)
+    var pi = 0, si = 0
+    var starPi = -1, starSi = 0
+    while si < s.count {
+        if pi < p.count, p[pi] == "?" || p[pi] == s[si] {
+            pi += 1
+            si += 1
+        } else if pi < p.count, p[pi] == "*" {
+            starPi = pi
+            starSi = si
+            pi += 1
+        } else if starPi >= 0 {
+            pi = starPi + 1
+            starSi += 1
+            si = starSi
+        } else {
+            return 1
+        }
+    }
+    while pi < p.count, p[pi] == "*" { pi += 1 }
+    return pi == p.count ? 0 : 1
+}
+#endif
+
 private extension [String] {
     func matching(glob: String) -> [String] {
         filter { fnmatch(glob, $0, 0) == 0 }
