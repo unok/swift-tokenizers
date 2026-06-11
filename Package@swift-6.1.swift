@@ -26,9 +26,10 @@ let package = Package(
         .package(url: "https://github.com/huggingface/swift-jinja.git", from: "2.4.2"),
         // Work around SwiftPM trait resolution issue for transitive Xet dependency.
         .package(url: "https://github.com/huggingface/swift-xet.git", from: "0.2.0"),
+        // PATCHED: Use Windows-patched fork of swift-huggingface
         .package(
-            url: "https://github.com/huggingface/swift-huggingface.git",
-            from: "0.9.0",
+            url: "https://github.com/unok/swift-huggingface.git",
+            branch: "windows-patch",
             traits: [
                 .defaults,
                 .trait(name: "Xet", condition: .when(traits: ["Xet"])),
